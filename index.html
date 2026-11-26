@@ -119,6 +119,64 @@ td.act{text-align:right}
 .dia[open]>summary{border-bottom:1px solid var(--line)}
 .dia .tw{border:0;border-radius:0}
 .dia .empty{padding:16px}
+/* Reservas: todo a la vista. Verde = confirmada, naranja = sin confirmar, rojo = ya pasó (igual que en Administración) */
+.rsv{--r-ok:#4ecb7c;--r-pend:#f7a823;--r-pas:#ef5b52;display:grid;gap:14px}
+.rley{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--ink-2)}
+.rley i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+.rley .c i{background:var(--r-ok)}.rley .p i{background:var(--r-pend)}.rley .x i{background:var(--r-pas)}
+.rley .act{margin-left:auto;color:var(--muted);font-size:12.5px}
+.rdia{border:1px solid var(--line-2);border-radius:12px;background:var(--surface);overflow:hidden;scroll-margin-top:12px}
+.rdia>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 12px;background:color-mix(in srgb,var(--ink) 11%,var(--surface));border-bottom:1px solid var(--line-2);font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.04em;line-height:1.15}
+.rdia>h3 .hoy{font-family:var(--body);background:var(--out);color:#1a0f09;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;letter-spacing:0}
+.rdia>h3 .man{font-family:var(--body);background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;padding:0 8px;font-size:12px;font-weight:600;letter-spacing:0}
+.rdia>h3 .tot{margin-left:auto;display:flex;gap:5px;align-items:center;font-family:var(--body);font-size:12.5px;letter-spacing:0;color:var(--ink-2)}
+.rch{display:inline-block;border-radius:6px;padding:1px 6px;font-size:12.5px;font-weight:800;color:#14110c;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.45}
+.rch.ok{background:var(--r-ok)}.rch.pend{background:var(--r-pend)}.rch.pas{background:color-mix(in srgb,var(--r-pas) 62%,var(--surface));color:#fff}
+.rdia.hoyd{border-color:var(--ink)}
+.rdia.hoyd>h3{font-size:23px;padding:9px 14px}
+.rdia.flash{animation:rflash 1.6s}
+@keyframes rflash{0%,50%{box-shadow:0 0 0 3px var(--out)}}
+.rturnos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rturnos>div+div{border-left:1px solid var(--line-2)}
+.rturnos h4{padding:6px 12px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.rturnos h4 span{letter-spacing:0;text-transform:none;font-weight:600;color:var(--muted)}
+.rnada{padding:10px 12px;color:var(--muted);font-size:13.5px}
+.rv{display:grid;grid-template-columns:50px 42px minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;padding:6px 10px 6px 13px;border-top:1px solid color-mix(in srgb,var(--rc) 26%,var(--line));background:color-mix(in srgb,var(--rc) 13%,transparent);box-shadow:inset 5px 0 0 var(--rc);font-size:14.5px}
+.rv:first-child,.rturnos h4+.rv{border-top:0}
+.rv.c{--rc:var(--r-ok)}.rv.p{--rc:var(--r-pend)}.rv.x{--rc:var(--r-pas)}
+.rv .h{font-weight:800;color:var(--rc);font-variant-numeric:tabular-nums;font-size:15.5px}
+.rv .n{font-weight:700;white-space:nowrap}
+.rv .q{min-width:0}.rv .q b{font-weight:600}
+.rv .q small{display:block;color:var(--ink-2);font-size:12.5px;line-height:1.3}
+.rv .t{text-align:right;white-space:nowrap;font-size:13.5px}
+.rv .t a{color:var(--ink-2)}
+.rv .e{display:block;margin-top:1px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--rc)}
+.rv.x .q b,.rv.x .n{color:var(--ink-2)}
+.rhoyd .rv{font-size:16px;padding-top:8px;padding-bottom:8px;grid-template-columns:58px 46px minmax(0,1fr) auto}
+.rhoyd .rv .h{font-size:18px}
+.rprox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.rsec{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:-6px}
+.rcal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rcal-mes{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
+.rcal-mes h3{font-family:var(--display);font-size:21px;font-weight:400;letter-spacing:.03em;padding:8px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:color-mix(in srgb,var(--ink) 14%,var(--surface));border-bottom:1px solid var(--line-2);text-transform:capitalize}
+.rcal-mes h3 small{font-family:var(--body);font-size:12.5px;letter-spacing:0;color:var(--ink-2);text-transform:none}
+.rcal-cu{padding:10px 10px 12px}
+.rcal-sem,.rcal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.rcal-sem{font-size:11.5px;color:var(--ink-2);text-align:center;margin-bottom:6px;font-weight:700}
+.rcal-d{min-height:62px;padding:4px 5px 5px;border:1px solid var(--line-2);border-radius:8px;background:color-mix(in srgb,var(--ink) 10%,var(--surface));text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+button.rcal-d{cursor:pointer;touch-action:manipulation}
+.rcal-d b{font-size:13.5px;font-weight:700;line-height:1.2;display:flex;justify-content:space-between;align-items:baseline;gap:2px}
+.rcal-d b em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.rcal-d.pasado{background:none;border:1px dashed var(--line)} .rcal-d.pasado b{color:var(--muted);font-weight:500}
+.rcal-d.c-ok{border-color:var(--r-ok);background:color-mix(in srgb,var(--r-ok) 17%,var(--surface))}
+.rcal-d.c-pend{border-color:var(--r-pend);background:color-mix(in srgb,var(--r-pend) 17%,var(--surface))}
+.rcal-d.hoy{border:2px solid var(--ink);padding:3px 4px 4px} .rcal-d.hoy b{font-weight:800}
+.rcal-d .rch{display:block;padding:1px 4px;font-size:12px;overflow:hidden;border-radius:5px}
+@media (max-width:820px){.rprox,.rcal{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){
+  .rturnos{grid-template-columns:minmax(0,1fr)} .rturnos>div+div{border-left:0;border-top:1px solid var(--line-2)}
+  .rcal-cu{padding:8px 6px 10px} .rcal-sem,.rcal-g{gap:3px} .rcal-d{padding:3px 2px 4px;min-height:56px} .rcal-d.hoy{padding:2px 1px 3px} .rcal-d b{font-size:12.5px} .rcal-d b em{display:none} .rcal-d .rch{font-size:10.5px;padding:1px 2px;letter-spacing:-.03em}
+}
 /* QR del flyer */
 .qr{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;margin-top:12px}
 @media (max-width:700px){.qr{grid-template-columns:1fr}}
@@ -287,7 +345,8 @@ function demoRpc(fn,a){
   if(fn==='chequeos_reservas'){
     const r=(d,h,p,n,t,e,c)=>({id:Math.random(),fecha:sumarDias(hoy,d),hora:h,personas:p,nombre:n,telefono:t,estado:e,comentario:c,nota:null});
     return[r(0,'13:30',4,'Marta Gil','+34611222333','confirmada','Con carrito de bebé'),r(0,'21:00',8,'Cumple Leo','+34622333444','confirmada','Traen torta'),
-      r(0,'21:30',2,'Pau','+34633444555','pendiente',null),r(1,'14:00',3,'Iñaki','+34644555666','pendiente','Uno celíaco'),r(3,'20:30',12,'Empresa Nubo','+34655666777','confirmada','Terraza si se puede')];
+      r(0,'21:30',2,'Pau','+34633444555','pendiente',null),r(1,'14:00',3,'Iñaki','+34644555666','pendiente','Uno celíaco'),r(1,'21:15',5,'Ana','+34666777888','confirmada',null),r(3,'20:30',12,'Empresa Nubo','+34655666777','confirmada','Terraza si se puede'),
+      r(4,'13:00',2,'Eva','+34677888999','confirmada',null),r(4,'14:30',6,'Jordi','+34688999000','confirmada',null),r(9,'21:00',10,'Carlos','+34699000111','pendiente','Cumpleaños'),r(20,'13:30',4,'Nuria','+34600111222','confirmada',null),r(35,'22:00',7,'Despedida Marc','+34611000222','pendiente',null)];
   }
   let A=dLeer('tp_demo_arqueos',null);
   if(!A){const ay=sumarDias(hoy,-1), ah=new Date().toISOString(), m=(tu,p,t)=>({id:Math.random(),fecha:ay,turno:tu,estado:'cierre',usuario:'Matías',piezas:p,total:t,creado:ah,creado_por:'demo',actualizado:ah,actualizado_por:'demo'});
@@ -667,38 +726,79 @@ async function verCodigo(raw,msg){
 }
 
 // ---------- Reservas ----------
+// Todo abierto, sin plegar: hoy arriba (mediodía y noche lado a lado), los días que siguen en
+// tarjetas compactas de a dos y abajo el calendario de este mes y el siguiente.
+// Colores como en Administración: verde = confirmada, naranja = sin confirmar, rojo = ya pasó
+// (de hoy, con más de 2 horas desde su hora). La función trae solo de hoy en adelante.
 let RES=[];
-const abiertos={};
+const RES_DIAS=90;                                   // el máximo que acepta chequeos_reservas
+const resNoche=r=>String(r.hora).slice(0,5)>='17:00';   // antes de las 17 cuenta como mediodía
+const sumaPers=l=>l.reduce((s,r)=>s+(+r.personas||0),0);
+const MESES_R=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const limitePasada=()=>new Date(Date.now()-2*3600e3).toLocaleString('sv-SE',{timeZone:'Europe/Madrid'}).slice(0,16);
+const diaCorto=d=>{const t=new Date(d+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}).replace(',','').replace(/\./g,'');return t.charAt(0).toUpperCase()+t.slice(1)};
 async function contarReservas(){
-  try{RES=await rpc('chequeos_reservas',{p_dias:30})||[]}catch(e){return}
+  try{RES=await rpc('chequeos_reservas',{p_dias:RES_DIAS})||[]}catch(e){return}
   const n=RES.filter(r=>r.fecha===hoyISO()).length, c=$('#cntRes');if(c)c.textContent=n||'';
 }
 function tabReservas(){
-  $('#panel').innerHTML=`<div class="aviso">Las reservas de la web de los próximos 30 días (pendientes y confirmadas). Desde acá solo se miran: confirmarlas, rechazarlas o cambiarlas se hace en Administración.</div>
-    <div id="res"><div class="empty">Cargando…</div></div>`;
+  $('#panel').innerHTML=`<div id="res"><div class="empty">Cargando…</div></div>
+    <div class="aviso" style="margin:14px 0 0">Las reservas de la web desde hoy (pendientes y confirmadas). Desde acá solo se miran: confirmarlas, rechazarlas o cambiarlas se hace en Administración.</div>`;
   cargarReservas();
 }
+function filaRes(r,lim){
+  const k=`${r.fecha} ${String(r.hora).slice(0,5)}`<=lim?['x','Ya pasó']:r.estado==='pendiente'?['p','Sin confirmar']:['c','Confirmada'];
+  const extra=[r.comentario,r.nota?'Nota: '+r.nota:''].filter(Boolean).join(' · ');
+  return`<div class="rv ${k[0]}"><span class="h">${esc(String(r.hora).slice(0,5))}</span><span class="n">${r.personas} p.</span>
+    <span class="q"><b>${esc(r.nombre)}</b>${extra?`<small>${esc(extra)}</small>`:''}</span>
+    <span class="t"><a href="tel:${esc(String(r.telefono).replace(/[^\d+]/g,''))}">${esc(telBonito(r.telefono))}</a><span class="e">${k[1]}</span></span></div>`;
+}
+const chipRes=(l,ico)=>l.length?`<span class="rch ${l.some(r=>r.estado==='pendiente')?'pend':'ok'}">${ico} ${sumaPers(l)}</span>`:'';
+function calendarioRes(g,hoy){
+  const mes=(y,m)=>{
+    const dias=new Date(y,m+1,0).getDate(), hueco=(new Date(y,m,1).getDay()+6)%7;   // la semana empieza el lunes
+    let c='<i></i>'.repeat(hueco), nRes=0, nPers=0;
+    for(let d=1;d<=dias;d++){
+      const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, L=g.get(iso)||[], pas=iso<hoy;
+      const med=L.filter(r=>!resNoche(r)), noc=L.filter(resNoche), pend=L.some(r=>r.estado==='pendiente');
+      nRes+=L.length; nPers+=sumaPers(L);
+      const cls=`rcal-d${iso===hoy?' hoy':''}${pas?' pasado':''}${L.length?(pend?' c-pend':' c-ok'):''}`;
+      const num=`<b>${d}${iso===hoy?'<em>hoy</em>':''}</b>`;
+      const tit=L.length?`${nombreDia(iso)}: ${[med.length?`mediodía ${sumaPers(med)} personas`:'',noc.length?`noche ${sumaPers(noc)} personas`:''].filter(Boolean).join(' · ')}${pend?' (hay reservas sin confirmar)':' (todo confirmado)'}`:'';
+      c+=L.length?`<button type="button" class="${cls}" data-cal="${iso}" title="${esc(tit)}" aria-label="${esc(tit)}">${num}${chipRes(med,'☀️')}${chipRes(noc,'🌙')}</button>`:`<div class="${cls}">${num}</div>`;
+    }
+    return`<div class="rcal-mes"><h3>${MESES_R[m]} ${y}<small>${nRes?`${nRes} ${nRes===1?'reserva':'reservas'} · ${nPers} personas`:'sin reservas'}</small></h3>
+      <div class="rcal-cu"><div class="rcal-sem"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="rcal-g">${c}</div></div></div>`;
+  };
+  const y=+hoy.slice(0,4), m=+hoy.slice(5,7)-1;
+  return`<div class="rcal">${mes(y,m)}${mes(m===11?y+1:y,(m+1)%12)}</div>`;
+}
 async function cargarReservas(){
-  try{RES=await rpc('chequeos_reservas',{p_dias:30})||[]}catch(e){if($('#res'))$('#res').innerHTML=`<div class="nf">No se pudo cargar: ${esc(e.message)}</div>`;return}
+  try{RES=await rpc('chequeos_reservas',{p_dias:RES_DIAS})||[]}catch(e){if($('#res'))$('#res').innerHTML=`<div class="nf">No se pudo cargar: ${esc(e.message)}</div>`;return}
   const hoy=hoyISO(), c=$('#cntRes');if(c)c.textContent=RES.filter(r=>r.fecha===hoy).length||'';
   const cont=$('#res');if(tab!=='reservas'||!cont)return;
   const g=new Map();RES.forEach(r=>{if(!g.has(r.fecha))g.set(r.fecha,[]);g.get(r.fecha).push(r)});
-  if(!g.has(hoy))g.set(hoy,[]);
-  const dias=[...g.keys()].sort(), manana=sumarDias(hoy,1);
-  cont.className='dias';
-  cont.innerHTML=dias.map(d=>{
-    const L=g.get(d), pers=L.reduce((s,r)=>s+r.personas,0), open=d in abiertos?abiertos[d]:(d===hoy||d===manana);
-    const pend=L.filter(r=>r.estado==='pendiente').length;
-    return`<details class="dia" data-d="${d}"${open?' open':''}><summary><b>${esc(nombreDia(d))}</b>${d===hoy?'<span class="hoy">Hoy</span>':d===manana?'<span class="pill no">Mañana</span>':''}
-      <span class="r">${L.length?`${L.length} ${L.length===1?'reserva':'reservas'} · ${pers} personas${pend?` · ${pend} sin confirmar`:''}`:''}</span></summary>${
-      L.length?`<div class="tw"><table><thead><tr><th>Hora</th><th class="num">Personas</th><th>Nombre</th><th>Teléfono</th><th>Estado</th><th>Comentario</th></tr></thead><tbody>${
-        L.map(r=>`<tr><td><b>${esc(r.hora)}</b></td><td class="num"><b>${r.personas}</b></td><td>${esc(r.nombre)}</td>
-          <td><a href="tel:${esc(String(r.telefono).replace(/[^\d+]/g,''))}">${esc(telBonito(r.telefono))}</a></td>
-          <td><span class="pill ${r.estado==='confirmada'?'si':'gan'}">${r.estado==='confirmada'?'Confirmada':'Sin confirmar'}</span></td>
-          <td class="wrapc">${esc(r.comentario||'')}${r.nota?`<div class="sub">Nota: ${esc(r.nota)}</div>`:''}</td></tr>`).join('')
-      }</tbody></table></div>`:'<div class="empty">Hoy no hay reservas de la web.</div>'}</details>`;
+  const lim=limitePasada(), manana=sumarDias(hoy,1), H=g.get(hoy)||[];
+  const turno=(tit,ico,L)=>`<div><h4>${ico} ${tit}<span>${L.length?`${L.length} ${L.length===1?'reserva':'reservas'} · ${sumaPers(L)} personas`:''}</span></h4>${L.length?L.map(r=>filaRes(r,lim)).join(''):'<div class="rnada">Sin reservas.</div>'}</div>`;
+  const pendH=H.filter(r=>r.estado==='pendiente').length;
+  const cajaHoy=`<section class="rdia hoyd rhoyd" data-dia="${hoy}"><h3>${esc(nombreDia(hoy))}<span class="hoy">Hoy</span>
+      <span class="tot">${H.length?`${H.length} ${H.length===1?'reserva':'reservas'} · ${sumaPers(H)} personas${pendH?` · ${pendH} sin confirmar`:''}`:'Hoy no hay reservas de la web'}</span></h3>
+    ${H.length?`<div class="rturnos">${turno('Mediodía','☀️',H.filter(r=>!resNoche(r)))}${turno('Noche','🌙',H.filter(resNoche))}</div>`:''}</section>`;
+  const prox=[...g.keys()].filter(d=>d>hoy).sort();
+  const cajas=prox.map(d=>{
+    const L=g.get(d);
+    return`<section class="rdia" data-dia="${d}"><h3>${esc(diaCorto(d))}${d===manana?'<span class="man">Mañana</span>':''}<span class="tot">${chipRes(L.filter(r=>!resNoche(r)),'☀️')}${chipRes(L.filter(resNoche),'🌙')}</span></h3>${L.map(r=>filaRes(r,lim)).join('')}</section>`;
   }).join('');
-  cont.querySelectorAll('details.dia').forEach(el=>el.addEventListener('toggle',()=>{abiertos[el.dataset.d]=el.open}));
+  cont.className='rsv';
+  cont.innerHTML=`<div class="rley"><span class="c"><i></i>Confirmada</span><span class="p"><i></i>Sin confirmar</span><span class="x"><i></i>Ya pasó</span><span class="act">Se actualiza solo · ${esc(new Date().toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}))}</span></div>
+    ${cajaHoy}
+    ${prox.length?`<div class="rsec">Próximos días</div><div class="rprox">${cajas}</div>`:'<div class="rnada" style="padding:0">No hay más reservas en los próximos días.</div>'}
+    <div class="rsec">Calendario</div>
+    ${calendarioRes(g,hoy)}`;
+  cont.querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{
+    const el=cont.querySelector(`.rdia[data-dia="${b.dataset.cal}"]`);if(!el)return;
+    el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  }));
 }
 
 // ---------- Cierre de caja: arqueo por billetes y monedas ----------
