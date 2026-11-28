@@ -154,6 +154,17 @@ td.act{text-align:right}
 .rv.x .q b,.rv.x .n{color:var(--ink-2)}
 .rhoyd .rv{font-size:16px;padding-top:8px;padding-bottom:8px;grid-template-columns:58px 46px minmax(0,1fr) auto}
 .rhoyd .rv .h{font-size:18px}
+/* acciones de cada reserva: estado + WhatsApp */
+.rv .ra{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:5px}
+.rv .ra select{width:auto;padding:6px 10px;font-size:13.5px;border-radius:8px;background:var(--surface-2)}
+.rv .ra .wa{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:#25d366;color:#08240f;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.rv .ra .wa.sec{background:var(--surface-2);color:var(--ink);border:1px solid var(--line-2);font-weight:600}
+.rv .ra .por{margin-right:auto;font-size:11.5px;color:var(--muted)}
+.rv.o{--rc:var(--muted);opacity:.8}.rv.o .q b{text-decoration:line-through}
+.rv.foco{outline:3px solid var(--out);outline-offset:-3px}
+.rocul{border:1px solid var(--line-2);border-radius:12px;background:var(--surface);overflow:hidden}
+.rocul>summary{cursor:pointer;padding:9px 12px;font-weight:600;color:var(--ink-2);font-size:14px}
+.rocul .rv:first-of-type{border-top:1px solid var(--line)}
 .rprox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
 .rsec{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:-6px}
 .rcal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -342,11 +353,18 @@ function demoRpc(fn,a){
   if(fn==='premios_canjear'){const j=db.jugadas.find(x=>x.codigo===a.p_codigo);if(!j)return{estado:'no_existe'};if(j.canjeado)return{estado:'ya_canjeado'};if(j.vence<hoy)return{estado:'vencido'};
     j.canjeado=new Date().toISOString();j.canjeado_por='demo';dGuardar('tp_demo_db',db);return{estado:'ok'}}
   if(fn==='premios_deshacer_canje'){const j=db.jugadas.find(x=>x.codigo===a.p_codigo);if(j){j.canjeado=null;j.canjeado_por=null;dGuardar('tp_demo_db',db)}return{estado:'ok'}}
+  if(fn==='chequeos_reserva_estado'){
+    const L=demoRpc('chequeos_reservas',{}), x=L.find(r=>r.id===a.p_id);if(!x)throw new Error('No existe esa reserva');
+    x.estado=a.p_estado;x.estado_por='demo';x.actualizada=new Date().toISOString();dGuardar('tp_demo_res_'+hoy,L);return{id:x.id,estado:x.estado};
+  }
   if(fn==='chequeos_reservas'){
-    const r=(d,h,p,n,t,e,c)=>({id:Math.random(),fecha:sumarDias(hoy,d),hora:h,personas:p,nombre:n,telefono:t,estado:e,comentario:c,nota:null});
-    return[r(0,'13:30',4,'Marta Gil','+34611222333','confirmada','Con carrito de bebé'),r(0,'21:00',8,'Cumple Leo','+34622333444','confirmada','Traen torta'),
+    const g=dLeer('tp_demo_res_'+hoy,null);if(g)return g;
+    let nid=0;
+    const r=(d,h,p,n,t,e,c)=>({id:++nid,fecha:sumarDias(hoy,d),hora:h,personas:p,nombre:n,telefono:t,estado:e,comentario:c,nota:null});
+    const L=[r(0,'13:30',4,'Marta Gil','+34611222333','confirmada','Con carrito de bebé'),r(0,'21:00',8,'Cumple Leo','+34622333444','confirmada','Traen torta'),
       r(0,'21:30',2,'Pau','+34633444555','pendiente',null),r(1,'14:00',3,'Iñaki','+34644555666','pendiente','Uno celíaco'),r(1,'21:15',5,'Ana','+34666777888','confirmada',null),r(3,'20:30',12,'Empresa Nubo','+34655666777','confirmada','Terraza si se puede'),
       r(4,'13:00',2,'Eva','+34677888999','confirmada',null),r(4,'14:30',6,'Jordi','+34688999000','confirmada',null),r(9,'21:00',10,'Carlos','+34699000111','pendiente','Cumpleaños'),r(20,'13:30',4,'Nuria','+34600111222','confirmada',null),r(35,'22:00',7,'Despedida Marc','+34611000222','pendiente',null)];
+    dGuardar('tp_demo_res_'+hoy,L);return L;
   }
   let A=dLeer('tp_demo_arqueos',null);
   if(!A){const ay=sumarDias(hoy,-1), ah=new Date().toISOString(), m=(tu,p,t)=>({id:Math.random(),fecha:ay,turno:tu,estado:'cierre',usuario:'Matías',piezas:p,total:t,creado:ah,creado_por:'demo',actualizado:ah,actualizado_por:'demo'});
@@ -370,6 +388,7 @@ function demoRpc(fn,a){
 
 // ---------- Entrada ----------
 let email='', esAdmin=false, tab=dLeer('chq_tab','ruleta');
+if(QS.has('reserva'))tab='reservas';
 function pintarLogin(msg=''){
   $('#app').innerHTML=`<form class="login" id="lf">
     <h1>Terry's · Chequeos</h1><p>Ruleta, próximas reservas y cierre de caja del local.</p>
@@ -737,21 +756,50 @@ const sumaPers=l=>l.reduce((s,r)=>s+(+r.personas||0),0);
 const MESES_R=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const limitePasada=()=>new Date(Date.now()-2*3600e3).toLocaleString('sv-SE',{timeZone:'Europe/Madrid'}).slice(0,16);
 const diaCorto=d=>{const t=new Date(d+'T12:00:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}).replace(',','').replace(/\./g,'');return t.charAt(0).toUpperCase()+t.slice(1)};
+const ACTIVA=r=>r.estado==='pendiente'||r.estado==='confirmada';
+const EST_RES={pendiente:'Sin confirmar',confirmada:'Confirmada',rechazada:'Rechazada',cancelada:'Cancelada'};
+let resFoco=QS.get('reserva');                       // viene del aviso de ntfy: ?reserva=123
+// WhatsApp: abre el chat con el mensaje escrito (en el iPad abre la app de WhatsApp que esté instalada).
+function waLink(tel,txt){
+  let d=String(tel||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===9)d='34'+d;
+  return`https://wa.me/${d}?text=${encodeURIComponent(txt)}`;
+}
+const fechaLargaR=iso=>new Date(iso+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+function textoWa(r){
+  const h=String(r.hora).slice(0,5), cuando=`el ${fechaLargaR(r.fecha)} a las ${h}`, p=`${r.personas} ${+r.personas===1?'persona':'personas'}`;
+  if(r.estado==='rechazada')return`¡Hola ${r.nombre}! Te escribimos de Terry's Burgers por tu reserva para ${cuando} (${p}). Lamentablemente para ese horario no tenemos lugar. ¿Te sirve otro horario?`;
+  if(r.estado==='cancelada')return`¡Hola ${r.nombre}! Te escribimos de Terry's Burgers: tu reserva para ${cuando} (${p}) quedó cancelada. ¡Cuando quieras te esperamos! 🍔`;
+  return`¡Hola ${r.nombre}! Te confirmamos la reserva en Terry's Burgers para ${cuando}, ${p}. ¡Te esperamos! 🍔`;
+}
 async function contarReservas(){
   try{RES=await rpc('chequeos_reservas',{p_dias:RES_DIAS})||[]}catch(e){return}
-  const n=RES.filter(r=>r.fecha===hoyISO()).length, c=$('#cntRes');if(c)c.textContent=n||'';
+  const n=RES.filter(r=>r.fecha===hoyISO()&&ACTIVA(r)).length, c=$('#cntRes');if(c)c.textContent=n||'';
 }
 function tabReservas(){
   $('#panel').innerHTML=`<div id="res"><div class="empty">Cargando…</div></div>
-    <div class="aviso" style="margin:14px 0 0">Las reservas de la web desde hoy (pendientes y confirmadas). Desde acá solo se miran: confirmarlas, rechazarlas o cambiarlas se hace en Administración.</div>`;
+    <div class="aviso" style="margin:14px 0 0">Las reservas de la web desde hoy. Cambiá el estado con el desplegable de cada una. En las sin confirmar, «Confirmar por WhatsApp» la deja confirmada y abre WhatsApp con el mensaje listo para mandar.</div>`;
   cargarReservas();
 }
 function filaRes(r,lim){
-  const k=`${r.fecha} ${String(r.hora).slice(0,5)}`<=lim?['x','Ya pasó']:r.estado==='pendiente'?['p','Sin confirmar']:['c','Confirmada'];
+  const k=!ACTIVA(r)?['o',EST_RES[r.estado]]:`${r.fecha} ${String(r.hora).slice(0,5)}`<=lim?['x','Ya pasó']:r.estado==='pendiente'?['p','Sin confirmar']:['c','Confirmada'];
   const extra=[r.comentario,r.nota?'Nota: '+r.nota:''].filter(Boolean).join(' · ');
-  return`<div class="rv ${k[0]}"><span class="h">${esc(String(r.hora).slice(0,5))}</span><span class="n">${r.personas} p.</span>
+  const opts=Object.entries(EST_RES).map(([v,t])=>`<option value="${v}"${v===r.estado?' selected':''}>${t}</option>`).join('');
+  const por=r.estado_por?`${EST_RES[r.estado]} · ${esc(String(r.estado_por).split('@')[0])}${r.actualizada?' · '+esc(fHora(r.actualizada)):''}`:'';
+  const wa=r.estado==='pendiente'
+    ?`<a class="wa" href="${esc(waLink(r.telefono,textoWa({...r,estado:'confirmada'})))}" target="_blank" rel="noopener" data-conf="${r.id}">✓ Confirmar por WhatsApp</a>`
+    :`<a class="wa sec" href="${esc(waLink(r.telefono,textoWa(r)))}" target="_blank" rel="noopener">WhatsApp</a>`;
+  return`<div class="rv ${k[0]}" data-rid="${r.id}"><span class="h">${esc(String(r.hora).slice(0,5))}</span><span class="n">${r.personas} p.</span>
     <span class="q"><b>${esc(r.nombre)}</b>${extra?`<small>${esc(extra)}</small>`:''}</span>
-    <span class="t"><a href="tel:${esc(String(r.telefono).replace(/[^\d+]/g,''))}">${esc(telBonito(r.telefono))}</a><span class="e">${k[1]}</span></span></div>`;
+    <span class="t"><a href="tel:${esc(String(r.telefono).replace(/[^\d+]/g,''))}">${esc(telBonito(r.telefono))}</a><span class="e">${k[1]}</span></span>
+    <div class="ra"><span class="por">${por}</span><select data-est="${r.id}" aria-label="Estado de la reserva de ${esc(r.nombre)}">${opts}</select>${wa}</div></div>`;
+}
+async function cambiarEstado(id,estado,sel){
+  const r=RES.find(x=>String(x.id)===String(id));if(!r||r.estado===estado)return;
+  if((estado==='rechazada'||estado==='cancelada')&&sel&&!confirm(`¿Marcar la reserva de ${r.nombre} (${String(r.hora).slice(0,5)}, ${r.personas} p.) como ${EST_RES[estado].toLowerCase()}?\n\nDespués podés avisarle por WhatsApp.`)){sel.value=r.estado;return}
+  if(sel)sel.disabled=true;
+  try{await rpc('chequeos_reserva_estado',{p_id:r.id,p_estado:estado});toast(`${r.nombre}: ${EST_RES[estado].toLowerCase()}`)}
+  catch(e){toast('No se pudo cambiar: '+e.message);if(sel){sel.value=r.estado;sel.disabled=false}return}
+  await cargarReservas(true);
 }
 const chipRes=(l,ico)=>l.length?`<span class="rch ${l.some(r=>r.estado==='pendiente')?'pend':'ok'}">${ico} ${sumaPers(l)}</span>`:'';
 function calendarioRes(g,hoy){
@@ -773,11 +821,15 @@ function calendarioRes(g,hoy){
   const y=+hoy.slice(0,4), m=+hoy.slice(5,7)-1;
   return`<div class="rcal">${mes(y,m)}${mes(m===11?y+1:y,(m+1)%12)}</div>`;
 }
-async function cargarReservas(){
+let resOcAbierto=false;
+async function cargarReservas(forzar){
+  // la recarga automática no pisa un desplegable que se está usando
+  if(!forzar&&document.activeElement&&document.activeElement.matches&&document.activeElement.matches('#res select'))return;
   try{RES=await rpc('chequeos_reservas',{p_dias:RES_DIAS})||[]}catch(e){if($('#res'))$('#res').innerHTML=`<div class="nf">No se pudo cargar: ${esc(e.message)}</div>`;return}
-  const hoy=hoyISO(), c=$('#cntRes');if(c)c.textContent=RES.filter(r=>r.fecha===hoy).length||'';
+  const hoy=hoyISO(), c=$('#cntRes');if(c)c.textContent=RES.filter(r=>r.fecha===hoy&&ACTIVA(r)).length||'';
   const cont=$('#res');if(tab!=='reservas'||!cont)return;
-  const g=new Map();RES.forEach(r=>{if(!g.has(r.fecha))g.set(r.fecha,[]);g.get(r.fecha).push(r)});
+  const ocultas=RES.filter(r=>!ACTIVA(r));
+  const g=new Map();RES.filter(ACTIVA).forEach(r=>{if(!g.has(r.fecha))g.set(r.fecha,[]);g.get(r.fecha).push(r)});
   const lim=limitePasada(), manana=sumarDias(hoy,1), H=g.get(hoy)||[];
   const turno=(tit,ico,L)=>`<div><h4>${ico} ${tit}<span>${L.length?`${L.length} ${L.length===1?'reserva':'reservas'} · ${sumaPers(L)} personas`:''}</span></h4>${L.length?L.map(r=>filaRes(r,lim)).join(''):'<div class="rnada">Sin reservas.</div>'}</div>`;
   const pendH=H.filter(r=>r.estado==='pendiente').length;
@@ -793,8 +845,22 @@ async function cargarReservas(){
   cont.innerHTML=`<div class="rley"><span class="c"><i></i>Confirmada</span><span class="p"><i></i>Sin confirmar</span><span class="x"><i></i>Ya pasó</span><span class="act">Se actualiza solo · ${esc(new Date().toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}))}</span></div>
     ${cajaHoy}
     ${prox.length?`<div class="rsec">Próximos días</div><div class="rprox">${cajas}</div>`:'<div class="rnada" style="padding:0">No hay más reservas en los próximos días.</div>'}
+    ${ocultas.length?`<details class="rocul" id="rocul"${resOcAbierto?' open':''}><summary>Canceladas y rechazadas (${ocultas.length})</summary>${ocultas.map(r=>`<div class="rv-d" style="padding:4px 12px 0;font-size:12px;color:var(--muted)">${esc(diaCorto(r.fecha))}</div>`+filaRes(r,lim)).join('')}</details>`:''}
     <div class="rsec">Calendario</div>
     ${calendarioRes(g,hoy)}`;
+  const oc=$('#rocul');if(oc)oc.addEventListener('toggle',()=>{resOcAbierto=oc.open});
+  cont.querySelectorAll('select[data-est]').forEach(sel=>sel.addEventListener('change',()=>cambiarEstado(sel.dataset.est,sel.value,sel)));
+  // «Confirmar por WhatsApp»: el enlace abre WhatsApp y, al mismo tiempo, la reserva queda confirmada
+  cont.querySelectorAll('a[data-conf]').forEach(a=>a.addEventListener('click',()=>{cambiarEstado(a.dataset.conf,'confirmada',null)}));
+  if(resFoco){
+    const id=resFoco;resFoco=null;
+    if(QS.has('reserva')){QS.delete('reserva');history.replaceState(null,'',location.pathname+(QS.toString()?'?'+QS:''))}
+    const r=RES.find(x=>String(x.id)===String(id));
+    if(r&&!ACTIVA(r)&&oc){oc.open=true;resOcAbierto=true}
+    const el=cont.querySelector(`.rv[data-rid="${CSS.escape(String(id))}"]`);
+    if(el){el.classList.add('foco');setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60);setTimeout(()=>el.classList.remove('foco'),6000)}
+    else toast('Esa reserva no está en la lista (puede ser de un día que ya pasó).');
+  }
   cont.querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{
     const el=cont.querySelector(`.rdia[data-dia="${b.dataset.cal}"]`);if(!el)return;
     el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
