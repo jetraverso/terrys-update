@@ -769,7 +769,7 @@ function textoWa(r){
   const h=String(r.hora).slice(0,5), cuando=`el ${fechaLargaR(r.fecha)} a las ${h}`, p=`${r.personas} ${+r.personas===1?'persona':'personas'}`;
   if(r.estado==='rechazada')return`¡Hola ${r.nombre}! Te escribimos de Terry's Burgers por tu reserva para ${cuando} (${p}). Lamentablemente para ese horario no tenemos lugar. ¿Te sirve otro horario?`;
   if(r.estado==='cancelada')return`¡Hola ${r.nombre}! Te escribimos de Terry's Burgers: tu reserva para ${cuando} (${p}) quedó cancelada. ¡Cuando quieras te esperamos! 🍔`;
-  return`¡Hola ${r.nombre}! Te confirmamos la reserva en Terry's Burgers para ${cuando}, ${p}. ¡Te esperamos! 🍔`;
+  return`¡Hola ${r.nombre}! Te confirmamos la reserva en Terry's Burgers para ${cuando}, ${p}. ¡Te esperamos! 🍔${r.codigo?`\n\nSi al final no podés venir, cancelala acá: https://terrysburgers.com/cancelar/?c=${r.codigo}`:''}`;
 }
 async function contarReservas(){
   try{RES=await rpc('chequeos_reservas',{p_dias:RES_DIAS})||[]}catch(e){return}
