@@ -225,7 +225,9 @@ button.rcal-d{cursor:pointer;touch-action:manipulation}
 .estado-form:empty{display:none}
 /* Arqueo en dos columnas: a la izquierda fecha, turno, apertura/cierre y quién, uno debajo del otro;
    a la derecha una sola lista que se lee de arriba abajo: billetes de 200 a 5 y monedas de 2 a 0,01 */
-.cf-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.cf-grid{display:grid;grid-template-columns:252px minmax(0,1fr);gap:0;align-items:start;margin-top:8px}
+.cf-izq{padding-right:22px}
+.cf-der{padding-left:22px;border-left:1px solid var(--line-2)}
 .cf-izq{display:flex;flex-direction:column;gap:12px}
 .cf-izq .bloque{display:flex;flex-direction:column;gap:6px}
 .cf-izq .et{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -239,7 +241,9 @@ button.rcal-d{cursor:pointer;touch-action:manipulation}
 .cf-izq .auto{font-size:12px;color:var(--muted)}
 .cf-izq .estado-form{margin-top:0}
 .cf-der h3:first-child{margin-top:0}
-.dens{display:grid;grid-template-columns:1fr;gap:5px}
+.cf-der h3{max-width:420px}
+.dens{display:grid;grid-template-columns:1fr;gap:5px;max-width:420px}
+.cf-der .den{grid-template-columns:62px 44px 74px 44px minmax(70px,1fr)}
 .den{display:grid;grid-template-columns:60px 44px minmax(40px,1fr) 44px minmax(64px,auto);align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .den.act{border-color:var(--out)}
 .den .dv{font-family:var(--display);font-size:23px;letter-spacing:.03em;line-height:1;white-space:nowrap}
@@ -266,6 +270,9 @@ button.rcal-d{cursor:pointer;touch-action:manipulation}
 }
 @media (max-width:680px){
   .cf-grid{grid-template-columns:1fr}
+  .cf-izq{padding-right:0}
+  .cf-der{padding-left:0;border-left:0;border-top:1px solid var(--line-2);padding-top:12px;margin-top:14px}
+  .dens{max-width:none}
 }
 @media (max-width:420px){
   .caja{padding:12px}
