@@ -223,9 +223,23 @@ button.rcal-d{cursor:pointer;touch-action:manipulation}
 .fechanav .cual{color:var(--ink-2);font-size:14px;margin-right:4px}
 .estado-form{margin-top:10px;font-size:13px;padding:7px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
 .estado-form:empty{display:none}
-/* Dos columnas que se leen de arriba abajo: 200·100·50 a la izquierda y 20·10·5 a la derecha (igual las monedas) */
-.dens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:5px 8px}
-.dens.b{grid-template-rows:repeat(3,auto)} .dens.m{grid-template-rows:repeat(4,auto)}
+/* Arqueo en dos columnas: a la izquierda fecha, turno, apertura/cierre y quién, uno debajo del otro;
+   a la derecha una sola lista que se lee de arriba abajo: billetes de 200 a 5 y monedas de 2 a 0,01 */
+.cf-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.cf-izq{display:flex;flex-direction:column;gap:12px}
+.cf-izq .bloque{display:flex;flex-direction:column;gap:6px}
+.cf-izq .et{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.cf-izq .seg{display:grid;grid-template-columns:1fr 1fr}
+.cf-izq .seg button{padding:0 8px}
+.cf-izq .chips{flex-direction:column}
+.cf-izq .chip{width:100%;text-align:left}
+.cf-izq .fechanav{justify-content:flex-start}
+.cf-izq .fechanav input[type=date]{flex:1;min-width:0}
+.cf-izq .fechanav .cual{width:100%;font-weight:600}
+.cf-izq .auto{font-size:12px;color:var(--muted)}
+.cf-izq .estado-form{margin-top:0}
+.cf-der h3:first-child{margin-top:0}
+.dens{display:grid;grid-template-columns:1fr;gap:5px}
 .den{display:grid;grid-template-columns:60px 44px minmax(40px,1fr) 44px minmax(64px,auto);align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .den.act{border-color:var(--out)}
 .den .dv{font-family:var(--display);font-size:23px;letter-spacing:.03em;line-height:1;white-space:nowrap}
@@ -251,7 +265,7 @@ button.rcal-d{cursor:pointer;touch-action:manipulation}
   .resumen .btn{width:auto;margin-top:0;padding:0 22px}
 }
 @media (max-width:680px){
-  .dens,.dens.b,.dens.m{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
+  .cf-grid{grid-template-columns:1fr}
 }
 @media (max-width:420px){
   .caja{padding:12px}
@@ -444,7 +458,7 @@ function pintarApp(){
   // Queda abierta todo el día: refresca sola (menos el cierre, para no pisar lo que se está escribiendo)
   clearInterval(pintarApp.reloj);
   pintarApp.reloj=setInterval(()=>{if(document.visibilityState!=='visible')return;
-    if(tab==='ruleta')cargarRuleta();else if(tab==='reservas')cargarReservas();else contarReservas()},90000);
+    if(tab==='ruleta')cargarRuleta();else if(tab==='reservas')cargarReservas();else{contarReservas();seguirHora()}},90000);
   contarReservas();
 }
 function pintarTab(){
@@ -875,7 +889,7 @@ const DENS=[200,100,50,20,10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01];
 const dNom=d=>d>=1?d+' €':d.toFixed(2).replace('.',',')+' €';
 const dQue=d=>(d>=5?'Billetes de ':'Monedas de ')+dNom(d);
 const TUR={dia:'Día',noche:'Noche'}, EST={apertura:'Apertura',cierre:'Cierre'};
-const USU_BASE=['Juan','Matías'];   // los demás se suman con «+ Otro» y quedan guardados con su primer arqueo
+const USU_BASE=['Juan','Magui','Matías'];   // los demás se suman con «+ Otro» y quedan guardados con su primer arqueo
 const COLOR_U={juan:'#5cb47f',magui:'#f2c14e',matias:'#5c9fc4'}, COLOR_X=['#e0693f','#c58fd6','#7fd0c2','#d9a37f'];
 const sinTilde=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 let ARQ=[], USUARIOS=[...USU_BASE], formSucio=false, sel=null, pz={}, quien='';
@@ -888,13 +902,27 @@ const descA=a=>`${EST[a.estado].toLowerCase()} ${a.turno==='dia'?'del día':'de 
 const existente=s=>ARQ.find(a=>a.fecha===s.fe&&a.turno===s.tu&&a.estado===s.es);
 const anterior=s=>{const k=ordA({fecha:s.fe,turno:s.tu,estado:s.es});return ARQ.find(a=>ordA(a)<k)};   // ARQ viene del más nuevo al más viejo
 const editable=fe=>esAdmin||fe>=sumarDias(hoyISO(),-2);
-const horaMadrid=()=>+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Madrid'}).slice(0,2);
+const minMadrid=()=>{const [h,m]=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Madrid'}).split(':').map(Number);return h*60+m};
+// Turno según la hora del local:
+//   09:00–13:30 Día · Apertura      13:31–17:00 Día · Cierre
+//   17:01–20:30 Noche · Apertura    20:31–01:00 Noche · Cierre (pasada la medianoche, del día anterior)
+// De 01:01 a 05:59 sigue el cierre de la noche anterior (por si se cierra tarde); de 06:00 a 08:59, apertura del día.
 function porDefecto(){
-  const h=horaMadrid(), hoy=hoyISO();
-  if(h<6)return{fe:sumarDias(hoy,-1),tu:'noche',es:'cierre'};   // el cierre de la noche se hace pasada la medianoche
-  if(h>=18)return{fe:hoy,tu:'noche',es:'cierre'};
-  const ap={fe:hoy,tu:'dia',es:'apertura'};
-  return h<14&&!existente(ap)?ap:{fe:hoy,tu:'dia',es:'cierre'};
+  const t=minMadrid(), hoy=hoyISO(), hm=(h,m)=>h*60+m;
+  if(t<hm(6,0))return{fe:sumarDias(hoy,-1),tu:'noche',es:'cierre'};
+  if(t<=hm(13,30))return{fe:hoy,tu:'dia',es:'apertura'};
+  if(t<=hm(17,0))return{fe:hoy,tu:'dia',es:'cierre'};
+  if(t<=hm(20,30))return{fe:hoy,tu:'noche',es:'apertura'};
+  return{fe:hoy,tu:'noche',es:'cierre'};
+}
+let selAuto=null;   // lo último que se eligió solo por la hora
+const mismoSel=(a,b)=>!!a&&!!b&&a.fe===b.fe&&a.tu===b.tu&&a.es===b.es;
+// Si la página queda abierta, al cambiar de franja horaria pasa sola al turno que corresponde,
+// siempre que no se haya tocado nada (ni elegido otro turno a mano).
+function seguirHora(){
+  if(tab!=='cierres'||!sel||formSucio||$('#tecl'))return;
+  const n=porDefecto();if(mismoSel(n,sel)||!mismoSel(sel,selAuto))return;
+  selAuto=n;sel=n;llenar();toast(`Turno: ${TUR[n.tu]} · ${EST[n.es]}`);
 }
 function tabCierres(){
   const fila=d=>`<div class="den cero" data-d="${d}"><span class="dv">${dNom(d)}</span>
@@ -904,20 +932,30 @@ function tabCierres(){
     <span class="di">0,00 €</span></div>`;
   $('#panel').innerHTML=`<div class="cierre">
     <section class="caja" id="cf">
-      <div class="cab"><h2>Arqueo de caja</h2><div class="fechanav"><span class="cual" id="fCual"></span>
-        <button type="button" id="fAnt" aria-label="Día anterior">‹</button><input type="date" id="f_fecha" aria-label="Fecha del arqueo"><button type="button" id="fSig" aria-label="Día siguiente">›</button></div></div>
-      <div class="filas"><div class="fila"><span class="et">Turno</span>
-        <div class="seg" id="segTu">${Object.entries(TUR).map(([k,v])=>`<button type="button" data-tu="${k}">${v}</button>`).join('')}</div>
-        <div class="seg" id="segEs">${Object.entries(EST).map(([k,v])=>`<button type="button" data-es="${k}">${v}</button>`).join('')}</div></div>
-      <div class="fila"><span class="et">Quién</span><div class="chips" id="chips"></div></div></div>
-      <div class="estado-form" id="estadoForm"></div>
-      <h3>Billetes <button type="button" class="lnk" id="aCero">Poner todo en 0</button></h3><div class="dens b">${DENS.filter(d=>d>=5).map(fila).join('')}</div>
-      <h3>Monedas</h3><div class="dens m">${DENS.filter(d=>d<5).map(fila).join('')}</div>
+      <h2>Arqueo de caja</h2>
+      <div class="cf-grid">
+        <div class="cf-izq">
+          <div class="bloque"><span class="et">Fecha</span>
+            <div class="fechanav"><span class="cual" id="fCual"></span>
+              <button type="button" id="fAnt" aria-label="Día anterior">‹</button><input type="date" id="f_fecha" aria-label="Fecha del arqueo"><button type="button" id="fSig" aria-label="Día siguiente">›</button></div></div>
+          <div class="bloque"><span class="et">Turno</span>
+            <div class="seg" id="segTu">${Object.entries(TUR).map(([k,v])=>`<button type="button" data-tu="${k}">${v}</button>`).join('')}</div></div>
+          <div class="bloque"><span class="et">Apertura o cierre</span>
+            <div class="seg" id="segEs">${Object.entries(EST).map(([k,v])=>`<button type="button" data-es="${k}">${v}</button>`).join('')}</div>
+            <span class="auto" id="autoTxt"></span></div>
+          <div class="bloque"><span class="et">Quién</span><div class="chips" id="chips"></div></div>
+          <div class="estado-form" id="estadoForm"></div>
+        </div>
+        <div class="cf-der">
+          <h3>Billetes <button type="button" class="lnk" id="aCero">Poner todo en 0</button></h3><div class="dens b">${DENS.filter(d=>d>=5).map(fila).join('')}</div>
+          <h3>Monedas</h3><div class="dens m">${DENS.filter(d=>d<5).map(fila).join('')}</div>
+        </div>
+      </div>
     </section>
     <aside class="resumen" id="resumen"></aside>
   </div>
   <div class="bar"><h2>Planilla</h2><span class="n" id="nC"></span></div><div id="lista"><div class="empty">Cargando…</div></div>`;
-  sel=porDefecto();formSucio=false;
+  sel=porDefecto();selAuto=sel;formSucio=false;
   const cf=$('#cf');
   cf.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
@@ -952,6 +990,7 @@ function pintarSel(){
   $('#fCual').textContent=(sel.fe===hoy?'Hoy · ':sel.fe===sumarDias(hoy,-1)?'Ayer · ':'')+nombreDia(sel.fe);
   document.querySelectorAll('#segTu button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tu===sel.tu));
   document.querySelectorAll('#segEs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.es===sel.es));
+  const at=$('#autoTxt');if(at)at.textContent=mismoSel(sel,porDefecto())?'Elegido según la hora':'';
 }
 function pintarChips(){
   const c=$('#chips');if(!c)return;c.classList.remove('falta');
