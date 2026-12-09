@@ -901,7 +901,8 @@ const DENS=[200,100,50,20,10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01];
 const dNom=d=>d>=1?d+' €':d.toFixed(2).replace('.',',')+' €';
 const dQue=d=>(d>=5?'Billetes de ':'Monedas de ')+dNom(d);
 const TUR={dia:'Día',noche:'Noche'}, EST={apertura:'Apertura',cierre:'Cierre'};
-const USU_BASE=['Juan','Magui','Matías'];   // los demás se suman con «+ Otro» y quedan guardados con su primer arqueo
+const USU_BASE=['Juan','Matías'];
+const USU_FUERA=['magui'];   // ya no se ofrecen en «Quién» (sus arqueos viejos siguen mostrando su nombre)   // los demás se suman con «+ Otro» y quedan guardados con su primer arqueo
 const COLOR_U={juan:'#5cb47f',magui:'#f2c14e',matias:'#5c9fc4'}, COLOR_X=['#e0693f','#c58fd6','#7fd0c2','#d9a37f'];
 const sinTilde=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 let ARQ=[], USUARIOS=[...USU_BASE], formSucio=false, sel=null, pz={}, quien='';
@@ -1006,7 +1007,7 @@ function pintarSel(){
 }
 function pintarChips(){
   const c=$('#chips');if(!c)return;c.classList.remove('falta');
-  c.innerHTML=USUARIOS.map(u=>`<button type="button" class="chip" data-u="${esc(u)}" style="--u:${colorU(u)}" aria-pressed="${u===quien}">${esc(u)}</button>`).join('')
+  c.innerHTML=USUARIOS.filter(u=>u===quien||!USU_FUERA.includes(sinTilde(u))).map(u=>`<button type="button" class="chip" data-u="${esc(u)}" style="--u:${colorU(u)}" aria-pressed="${u===quien}">${esc(u)}</button>`).join('')
     +'<button type="button" class="chip otro" id="otro">+ Otro</button>';
 }
 // Carga en pantalla el arqueo elegido: el guardado si ya existe; si no, lo que había en el anterior
@@ -1097,7 +1098,7 @@ async function cargarArqueos(primeraVez){
     if($('#lista'))$('#lista').innerHTML=`<div class="nf">${falta?'Falta correr el <b>chequeos.sql</b> nuevo en Supabase (SQL Editor → Run) para poder guardar los arqueos.':'No se pudo cargar: '+esc(e.message)}</div>`;
     return}
   ARQ=r.arqueos||[];
-  (r.usuarios||[]).forEach(sumarUsuario);
+  (r.usuarios||[]).filter(u=>!USU_FUERA.includes(sinTilde(u))).forEach(sumarUsuario);
   if(tab!=='cierres'||!$('#lista'))return;
   if(primeraVez){sel=porDefecto();llenar()}else if(!formSucio)llenar();else pintarChips();
   pintarPlanilla();
