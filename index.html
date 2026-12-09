@@ -225,9 +225,10 @@ button.rcal-d{cursor:pointer;touch-action:manipulation}
 .estado-form:empty{display:none}
 /* Arqueo en dos columnas: a la izquierda fecha, turno, apertura/cierre y quién, uno debajo del otro;
    a la derecha una sola lista que se lee de arriba abajo: billetes de 200 a 5 y monedas de 2 a 0,01 */
-.cf-grid{display:grid;grid-template-columns:252px minmax(0,1fr);gap:0;align-items:start;margin-top:8px}
+.cf-grid{display:grid;grid-template-columns:252px minmax(0,1fr);gap:0;align-items:start}
 .cf-izq{padding-right:36px}
-.cf-der{padding-left:36px;border-left:1px solid var(--line-2)}
+.cf-der{padding-left:calc(36px + 15%);border-left:1px solid var(--line-2)}
+.cf-izq h2{margin:0 0 2px}
 .cf-izq{display:flex;flex-direction:column;gap:12px}
 .cf-izq .bloque{display:flex;flex-direction:column;gap:6px}
 .cf-izq .et{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -243,7 +244,9 @@ button.rcal-d{cursor:pointer;touch-action:manipulation}
 .cf-der h3:first-child{margin-top:0}
 .cf-der h3{width:388px;max-width:100%}
 .dens{display:grid;grid-template-columns:1fr;gap:5px;width:max-content;max-width:100%}
-.cf-der .den{grid-template-columns:62px 44px 111px 44px 74px}
+.cf-der .den{grid-template-columns:62px 44px 111px 44px 74px;padding:1px 8px}
+.cf-der .dens{gap:3px}
+.cf-der .den .pm,.cf-der .den .dn{height:34px}
 .den{display:grid;grid-template-columns:60px 44px minmax(40px,1fr) 44px minmax(64px,auto);align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .den.act{border-color:var(--out)}
 .den .dv{font-family:var(--display);font-size:23px;letter-spacing:.03em;line-height:1;white-space:nowrap}
@@ -941,9 +944,9 @@ function tabCierres(){
     <span class="di">0,00 €</span></div>`;
   $('#panel').innerHTML=`<div class="cierre">
     <section class="caja" id="cf">
-      <h2>Arqueo de caja</h2>
       <div class="cf-grid">
         <div class="cf-izq">
+          <h2>Arqueo de caja</h2>
           <div class="bloque"><span class="et">Fecha</span>
             <div class="fechanav"><span class="cual" id="fCual"></span>
               <button type="button" id="fAnt" aria-label="Día anterior">‹</button><input type="date" id="f_fecha" aria-label="Fecha del arqueo"><button type="button" id="fSig" aria-label="Día siguiente">›</button></div></div>
